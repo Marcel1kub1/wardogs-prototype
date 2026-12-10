@@ -40,7 +40,7 @@ func _process(delta: float) -> void:
 			_apply_colour()
 
 
-func take_damage(amount: float) -> void:
+func take_damage(amount: float, _attacker: Node = null) -> void:
 	if _broken or amount <= 0.0:
 		return
 	health = maxf(0.0, health - amount)
@@ -117,6 +117,10 @@ func _break() -> void:
 		var lift := clampf(crack_size.y * 0.4, 0.3, 1.2)
 		field.spawn(global_position + Vector3(0.0, lift, 0.0), _debris_colour,
 				randi_range(4, 6))
+
+	var audio := get_tree().get_first_node_in_group("audio") as AudioManager
+	if audio != null:
+		audio.play_3d("break_rumble", global_position + Vector3.UP * 0.6, -8.0)
 
 	broken.emit(self)
 	queue_free()

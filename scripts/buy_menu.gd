@@ -9,8 +9,11 @@ extends CanvasLayer
 @onready var _root: Control = $Root
 @onready var _items_box: VBoxContainer = $Root/Center/Panel/Margin/VBox/Items
 @onready var _cash_label: Label = $Root/Center/Panel/Margin/VBox/Cash
+@onready var _volume: HSlider = $Root/Center/Panel/Margin/VBox/Settings/Volume
+@onready var _test_beep: Button = $Root/Center/Panel/Margin/VBox/Settings/TestBeep
 
 var _player: Player
+var _audio: AudioManager
 var _buttons := {}
 var _names := {}
 var _prices := {}
@@ -19,6 +22,11 @@ var _rows := 0
 
 func _ready() -> void:
 	_player = get_node_or_null(player_path) as Player
+	_audio = get_tree().get_first_node_in_group("audio") as AudioManager
+	if _audio != null:
+		_volume.value = _audio.master_volume
+	_volume.value_changed.connect(_on_volume_changed)
+	_test_beep.pressed.connect(_on_test_beep)
 	_build_rows()
 	_root.visible = false
 	set_process(false)
@@ -44,6 +52,24 @@ func toggle() -> void:
 
 func is_open() -> bool:
 	return _root.visible
+
+
+func volume_slider() -> HSlider:
+	return _volume
+
+
+func test_beep_button() -> Button:
+	return _test_beep
+
+
+func _on_volume_changed(value: float) -> void:
+	if _audio != null:
+		_audio.set_master_volume(value)
+
+
+func _on_test_beep() -> void:
+	if _audio != null:
+		_audio.play_2d("test_beep", -8.0)
 
 
 func button_for(id: String) -> Button:

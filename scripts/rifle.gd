@@ -54,7 +54,7 @@ func _process(delta: float) -> void:
 		if Input.is_action_pressed("fire"):
 			fire_shot()
 		if Input.is_action_just_pressed("reload"):
-			weapon.start_reload()
+			reload()
 
 	_update_pose(delta)
 
@@ -74,12 +74,27 @@ func _update_pose(delta: float) -> void:
 func fire_shot() -> bool:
 	if not weapon.fire():
 		return false
+	var heavy := weapon.damage > WeaponStats.DAMAGE
+	var audio := _audio()
+	if audio != null:
+		audio.play_2d("heavy_shot" if heavy else "rifle_shot",
+				-5.0 if heavy else -6.0, 0.85 if heavy else 1.0)
 	_muzzle_flash.visible = true
 	_flash_left = FLASH_TIME
 	_kick = minf(_kick + 0.06, 0.16)
 	_shoot_ray()
 	if _player != null:
 		_player.add_recoil(RECOIL_DEGREES)
+	return true
+
+
+## Starts a reload and plays its two mechanical clicks.
+func reload() -> bool:
+	if not weapon.start_reload():
+		return false
+	var audio := _audio()
+	if audio != null:
+		audio.play_2d("reload_click", -10.0)
 	return true
 
 
@@ -119,12 +134,27 @@ func _shoot_ray() -> void:
 			var was_alive := true
 			if collider.has_method("is_dead"):
 				was_alive = not collider.is_dead()
-			collider.take_damage(weapon.damage)
-			if was_alive and collider.has_method("is_dead") and collider.is_dead():
+			var enemy := false
+			var other_team = collider.get("team")
+			if typeof(other_team) == TYPE_INT and _player != null:
+				enemy = int(other_team) != _player.team
+			collider.take_damage(weapon.damage, _player)
+			var killed_now: bool = was_alive and collider.has_method("is_dead") \
+					and collider.is_dead()
+			if enemy:
+				var audio := _audio()
+				if audio != null:
+					audio.play_2d("kill_thud" if killed_now else "hit_click",
+							-8.0 if killed_now else -12.0)
+			if killed_now:
 				_award_kill()
 		_spawn_spark(end)
 
 	_spawn_tracer(_muzzle.global_position, end)
+
+
+func _audio() -> AudioManager:
+	return get_tree().get_first_node_in_group("audio") as AudioManager
 
 
 func _award_kill() -> void:

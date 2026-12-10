@@ -46,10 +46,12 @@ var _wheels: Array[MeshInstance3D] = []
 var _front_pivots: Array[Node3D] = []
 var _spin := 0.0
 var _steer_visual := 0.0
+var _engine: AudioStreamPlayer3D
 
 
 func setup(team_index: int, at: Vector3, yaw: float, terrain: GreyboxTerrain) -> void:
 	team = team_index
+	add_to_group("jeeps")
 	spawn_position = at
 	spawn_yaw = yaw
 	_terrain = terrain
@@ -60,6 +62,24 @@ func setup(team_index: int, at: Vector3, yaw: float, terrain: GreyboxTerrain) ->
 	floor_max_angle = 0.9
 	up_direction = Vector3.UP
 	_build()
+
+
+func _create_engine() -> void:
+	if _engine != null:
+		return
+	var audio := get_tree().get_first_node_in_group("audio") as AudioManager
+	if audio == null:
+		return
+	var stream := audio.stream("engine_loop")
+	if stream == null:
+		return
+	_engine = AudioStreamPlayer3D.new()
+	_engine.stream = stream
+	_engine.bus = "Master"
+	_engine.unit_size = 18.0
+	_engine.max_distance = 120.0
+	_engine.volume_db = -60.0
+	add_child(_engine)
 
 
 func _process(delta: float) -> void:
@@ -122,6 +142,7 @@ func _physics_process(delta: float) -> void:
 		wheel.rotation.x = _spin
 	for pivot in _front_pivots:
 		pivot.rotation.y = _steer_visual
+	_update_engine()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -145,7 +166,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 
 
-func take_damage(amount: float) -> void:
+func take_damage(amount: float, _attacker: Node = null) -> void:
 	if _broken or amount <= 0.0:
 		return
 	health = maxf(0.0, health - amount)
@@ -189,6 +210,16 @@ func _enter_vehicle(player: Player) -> void:
 	_camera.current = true
 
 
+## Clears the driver without moving the player. A new round calls this.
+func force_exit() -> void:
+	if _driver == null:
+		return
+	_driver = null
+	_camera.current = false
+	if _engine != null:
+		_engine.stop()
+
+
 func _exit_vehicle() -> void:
 	if _driver == null:
 		return
@@ -216,6 +247,11 @@ func _break() -> void:
 	visible = false
 	_collider.set_deferred("disabled", true)
 	set_physics_process(false)
+	if _engine != null:
+		_engine.stop()
+	var audio := get_tree().get_first_node_in_group("audio") as AudioManager
+	if audio != null:
+		audio.play_3d("jeep_break", global_position + Vector3.UP, -5.0)
 
 
 func _update_camera(delta: float) -> void:
@@ -243,6 +279,34 @@ func _spawn_break_flash() -> void:
 	flash.global_position = global_position + Vector3(0.0, HEIGHT * 0.5, 0.0)
 	_flash_node = flash
 	_flash_left = BREAK_FLASH_TIME
+
+
+func _update_engine() -> void:
+	if _engine == null:
+		_create_engine()
+	if _engine == null:
+		return
+	if _broken or _driver == null:
+		if _engine.playing:
+			_engine.stop()
+		return
+	if not _engine.playing:
+		_engine.play()
+	var ratio := clampf(absf(_speed) / TOP_SPEED, 0.0, 1.0)
+	_engine.pitch_scale = 0.7 + ratio * 0.8
+	_engine.volume_db = -16.0 + ratio * 8.0
+
+
+func engine_playing() -> bool:
+	return _engine != null and _engine.playing
+
+
+func engine_pitch() -> float:
+	return _engine.pitch_scale if _engine != null else 1.0
+
+
+func engine_volume_db() -> float:
+	return _engine.volume_db if _engine != null else -60.0
 
 
 func _ground_at(at: Vector3) -> float:

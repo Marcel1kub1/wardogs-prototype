@@ -3,6 +3,8 @@ extends CanvasLayer
 ## Start menu with one button per team. Team Alpha is the default: press Esc to
 ## begin without picking, and the player is already on Alpha.
 
+signal team_chosen(team: int)
+
 @export var player_path: NodePath = ^"../Player"
 @export var spawns_path: NodePath = ^"../TeamSpawns"
 
@@ -48,6 +50,7 @@ func choose(team: int) -> void:
 	set_process_unhandled_input(false)
 	if DisplayServer.get_name() != "headless":
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	team_chosen.emit(team)
 
 
 func team_button_count() -> int:

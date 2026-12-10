@@ -33,6 +33,7 @@ func _initialize() -> void:
 	menu.choose(0)
 	for i in 5:
 		await physics_frame
+	(main.get_node("Match") as MatchFlow).skip_countdown()
 
 	var rifle := player.get_rifle()
 	var camera := player.get_node("Head/Camera3D") as Camera3D

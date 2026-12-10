@@ -20,6 +20,11 @@ const BODY_HEIGHT := 1.8
 const FLASH_COLOUR := Color(1.0, 0.82, 0.72)
 
 var team := 0
+var display_name := "Bot"
+var kills := 0
+var deaths := 0
+var cash := Cash.new()
+var locked := false
 var health := Health.new()
 var weapon := WeaponStats.new()
 var spread := SPREAD_DEGREES
@@ -67,6 +72,14 @@ func _physics_process(delta: float) -> void:
 		update_respawn(delta)
 		return
 
+	if locked:
+		velocity.x = 0.0
+		velocity.z = 0.0
+		if not is_on_floor():
+			velocity.y = maxf(velocity.y - GRAVITY * delta, -45.0)
+			move_and_slide()
+		return
+
 	if not is_on_floor():
 		velocity.y = maxf(velocity.y - GRAVITY * delta, -45.0)
 
@@ -94,14 +107,39 @@ func update_respawn(delta: float) -> bool:
 	return false
 
 
-func take_damage(amount: float) -> void:
+func take_damage(amount: float, attacker: Node = null) -> void:
 	if _dead:
 		return
 	health.apply_damage(amount)
 	_hit_flash_left = 0.12
 	_team_material.albedo_color = FLASH_COLOUR
 	if health.is_dead():
-		_die()
+		_die(attacker)
+
+
+## New round: team spawn, full health, full ammo and $10000.
+func reset_for_round() -> void:
+	_dead = false
+	_respawn_left = 0.0
+	locked = true
+	_target = null
+	_scan_left = 0.0
+	_hold_left = 0.0
+	_stuck_time = 0.0
+	_push_left = 0.0
+	health.reset()
+	weapon.reset()
+	cash.reset_for_round()
+	kills = 0
+	deaths = 0
+	_team_material.albedo_color = _base_colour
+	global_position = spawn_position
+	rotation.y = spawn_yaw
+	velocity = Vector3.ZERO
+	_visual.visible = true
+	var collision := get_node_or_null("CollisionShape3D") as CollisionShape3D
+	if collision != null:
+		collision.set_deferred("disabled", false)
 
 
 func is_dead() -> bool:
@@ -264,6 +302,11 @@ func _try_fire() -> void:
 	if not weapon.fire():
 		return
 
+	var audio := get_tree().get_first_node_in_group("audio") as AudioManager
+	if audio != null:
+		audio.play_3d("rifle_shot", global_position + Vector3(0.0, 1.35, 0.0),
+				-11.0, 0.9 + _rng.randf() * 0.08)
+
 	var eye := global_position + Vector3(0.0, 1.45, 0.0)
 	var aim := _target.global_position + Vector3(0.0, 1.2, 0.0)
 	var direction := (aim - eye).normalized()
@@ -277,7 +320,7 @@ func _try_fire() -> void:
 		end = hit["position"]
 		var collider = hit["collider"]
 		if collider != null and collider.has_method("take_damage") and not _is_friendly(collider):
-			collider.take_damage(WeaponStats.DAMAGE)
+			collider.take_damage(WeaponStats.DAMAGE, self)
 
 	_show_muzzle_flash()
 	_spawn_tracer(global_transform * Vector3(0.26, 1.32, -0.6), end)
@@ -301,13 +344,23 @@ func _is_friendly(other: Object) -> bool:
 
 # --- death and respawn --------------------------------------------------
 
-func _die() -> void:
+func _die(attacker: Node = null) -> void:
+	if _dead:
+		return
 	_dead = true
+	deaths += 1
 	_respawn_left = RESPAWN_TIME
 	_target = null
 	velocity = Vector3.ZERO
 	_visual.visible = false
 	_muzzle_flash.visible = false
+	if attacker != null and attacker != self:
+		var killer_count = attacker.get("kills")
+		if typeof(killer_count) == TYPE_INT:
+			attacker.set("kills", int(killer_count) + 1)
+		var match_node := get_tree().get_first_node_in_group("match")
+		if match_node != null and match_node.has_method("record_kill"):
+			match_node.record_kill(attacker, self)
 	var collision := get_node_or_null("CollisionShape3D") as CollisionShape3D
 	if collision != null:
 		collision.set_deferred("disabled", true)

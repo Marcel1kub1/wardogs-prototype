@@ -23,6 +23,7 @@ func _ready() -> void:
 
 			var bot := scene.instantiate() as Bot
 			bot.team = team
+			bot.display_name = "%s %d" % [Teams.NAMES[team], index + 1]
 			bot.spawn_position = Vector3(point.x, ground + 0.2, point.y)
 			bot.position = bot.spawn_position
 			var to_zone := Teams.ZONE_CENTRE - point

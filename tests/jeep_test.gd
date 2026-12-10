@@ -37,6 +37,7 @@ func _initialize() -> void:
 	team_menu.choose(0)
 	for i in 5:
 		await physics_frame
+	(main.get_node("Match") as MatchFlow).skip_countdown()
 	zone.set_process(false)
 
 	_check("three jeeps exist", field.jeeps.size() == 3, "%d" % field.jeeps.size())

@@ -44,7 +44,7 @@ func update_target(delta: float) -> void:
 			_respawn()
 
 
-func take_damage(amount: float) -> void:
+func take_damage(amount: float, _attacker: Node = null) -> void:
 	if _dead:
 		return
 	health.apply_damage(amount)

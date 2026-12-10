@@ -70,6 +70,7 @@ func _initialize() -> void:
 	menu.choose(2)
 	for i in 3:
 		await physics_frame
+	(main.get_node("Match") as MatchFlow).skip_countdown()
 	var charlie := spawns.spawn_position(2)
 	var charlie_colour: Color = Teams.COLORS[2]
 	_check("picking Charlie sets the player team", player.team == 2)

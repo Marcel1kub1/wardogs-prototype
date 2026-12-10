@@ -1,4 +1,4 @@
-[gd_scene load_steps=19 format=3]
+[gd_scene load_steps=22 format=3]
 
 [ext_resource type="Script" path="res://scripts/world.gd" id="1_world"]
 [ext_resource type="Script" path="res://scripts/terrain.gd" id="2_terrain"]
@@ -15,6 +15,9 @@
 [ext_resource type="Script" path="res://scripts/debris_field.gd" id="13_debris"]
 [ext_resource type="Script" path="res://scripts/breakables.gd" id="14_breakables"]
 [ext_resource type="Script" path="res://scripts/jeeps.gd" id="15_jeeps"]
+[ext_resource type="Script" path="res://scripts/match_flow.gd" id="16_match"]
+[ext_resource type="Script" path="res://scripts/match_ui.gd" id="17_matchui"]
+[ext_resource type="Script" path="res://scripts/audio_manager.gd" id="18_audio"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_main"]
 sky_top_color = Color(0.16, 0.3, 0.5, 1)
@@ -87,11 +90,21 @@ script = ExtResource("14_breakables")
 [node name="Jeeps" type="Node3D" parent="."]
 script = ExtResource("15_jeeps")
 
+[node name="Audio" type="Node" parent="."]
+script = ExtResource("18_audio")
+
+[node name="Match" type="Node" parent="."]
+script = ExtResource("16_match")
+
 [node name="Player" parent="." instance=ExtResource("4_player")]
 
 [node name="HUD" parent="." instance=ExtResource("5_hud")]
 player_path = NodePath("../Player")
 control_zone_path = NodePath("../ControlZone")
+
+[node name="MatchUI" type="CanvasLayer" parent="."]
+layer = 6
+script = ExtResource("17_matchui")
 
 [node name="BuyMenu" parent="." instance=ExtResource("11_buy")]
 player_path = NodePath("../Player")

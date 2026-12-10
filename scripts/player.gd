@@ -27,6 +27,8 @@ const MOUSE_SENSITIVITY := 0.0022
 const PITCH_LIMIT := 1.5533  # 89 degrees
 
 const RESPAWN_TIME := 4.0
+const WALK_STEP_INTERVAL := 0.5
+const SPRINT_STEP_INTERVAL := 0.32
 
 @onready var _head: Node3D = $Head
 @onready var _arm: MeshInstance3D = $Head/Camera3D/TeamArm
@@ -43,6 +45,10 @@ var shop := Shop.new()
 var spawn_position := Vector3.ZERO
 var spawn_yaw := 0.0
 var team := 0
+var display_name := "Player"
+var kills := 0
+var deaths := 0
+var last_killer := ""
 var controls_enabled := true
 var driving := false
 
@@ -50,6 +56,8 @@ var _crouching := false
 var _pitch := 0.0
 var _dead := false
 var _respawn_left := 0.0
+var _step_left := 0.0
+var _last_step_loud := false
 
 
 func _ready() -> void:
@@ -142,6 +150,7 @@ func _physics_process(delta: float) -> void:
 	velocity.z = move_toward(velocity.z, target.z, rate * delta)
 
 	move_and_slide()
+	_update_footsteps(delta)
 
 
 func _target_speed(wish: Vector2) -> float:
@@ -174,6 +183,7 @@ func _set_crouching(value: bool) -> void:
 
 func set_team(index: int) -> void:
 	team = clampi(index, 0, Teams.COUNT - 1)
+	display_name = str(Teams.NAMES[team]) + " Player"
 	var colour: Color = Teams.COLORS[team]
 	var material := _arm.material_override as StandardMaterial3D
 	if material == null:
@@ -214,6 +224,7 @@ func teleport_to(point: Vector3, yaw: float = 0.0) -> void:
 func respawn() -> void:
 	_dead = false
 	_respawn_left = 0.0
+	last_killer = ""
 	health.reset()
 	global_position = spawn_position
 	rotation.y = spawn_yaw
@@ -229,6 +240,35 @@ func respawn() -> void:
 
 func _on_round_started() -> void:
 	cash.reset_for_round()
+
+
+## New round: team spawn, full health, no armour, $10000 and full ammo.
+func reset_for_round() -> void:
+	_dead = false
+	_respawn_left = 0.0
+	health.reset()
+	health.armour = 0.0
+	cash.reset_for_round()
+	kills = 0
+	deaths = 0
+	last_killer = ""
+	var rifle := get_rifle()
+	if rifle != null:
+		rifle.reset()
+	driving = false
+	visible = true
+	_collision.set_deferred("disabled", false)
+	set_physics_process(true)
+	global_position = spawn_position
+	rotation.y = spawn_yaw
+	velocity = Vector3.ZERO
+	_pitch = 0.0
+	_head.rotation = Vector3.ZERO
+	_head.position.y = STAND_EYE
+	_set_crouching(false)
+	controls_enabled = false
+	_camera.current = true
+	reset_physics_interpolation()
 
 
 func enter_vehicle(jeep: Node3D) -> void:
@@ -263,18 +303,56 @@ func is_driving() -> bool:
 	return driving
 
 
-func take_damage(amount: float) -> void:
+func last_step_loud() -> bool:
+	return _last_step_loud
+
+
+func _update_footsteps(delta: float) -> void:
+	if not controls_enabled or _dead or driving or not is_on_floor():
+		_step_left = 0.0
+		return
+	var speed := horizontal_speed()
+	if speed < 1.0:
+		_step_left = 0.0
+		return
+	_step_left -= delta
+	if _step_left > 0.0:
+		return
+	var loud := speed > WALK_SPEED + 0.6
+	_step_left = SPRINT_STEP_INTERVAL if loud else WALK_STEP_INTERVAL
+	_last_step_loud = loud
+	var audio := get_tree().get_first_node_in_group("audio") as AudioManager
+	if audio != null:
+		audio.play_2d("step_loud" if loud else "step_soft",
+				-7.0 if loud else -12.0, 1.05 if loud else 0.95)
+
+
+func take_damage(amount: float, attacker: Node = null) -> void:
 	if _dead:
 		return
 	if health.apply_damage(amount):
-		_die()
+		_die(attacker)
 
 
-func _die() -> void:
+func _die(attacker: Node = null) -> void:
+	if _dead:
+		return
 	_dead = true
 	_respawn_left = RESPAWN_TIME
 	controls_enabled = false
 	velocity = Vector3.ZERO
+	deaths += 1
+	last_killer = ""
+	if attacker != null and attacker != self:
+		var killer_name = attacker.get("display_name")
+		if typeof(killer_name) == TYPE_STRING:
+			last_killer = str(killer_name)
+		var killer_count = attacker.get("kills")
+		if typeof(killer_count) == TYPE_INT:
+			attacker.set("kills", int(killer_count) + 1)
+		var match_node := get_tree().get_first_node_in_group("match")
+		if match_node != null and match_node.has_method("record_kill"):
+			match_node.record_kill(attacker, self)
 
 
 func add_recoil(degrees: float) -> void:

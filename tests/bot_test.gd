@@ -34,6 +34,7 @@ func _initialize() -> void:
 	menu.choose(0)
 	for i in 5:
 		await physics_frame
+	(main.get_node("Match") as MatchFlow).skip_countdown()
 
 	# --- bots exist and look right ----------------------------------------
 	_check("nine bots exist", field.bots.size() == 9, "%d" % field.bots.size())

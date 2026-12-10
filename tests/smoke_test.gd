@@ -90,6 +90,7 @@ func _initialize() -> void:
 		menu.choose(0)
 	for i in 5:
 		await physics_frame
+	(main.get_node("Match") as MatchFlow).skip_countdown()
 	_check("picking Alpha closes the menu", menu == null or not menu.is_open())
 
 	# --- walk, sprint, crouch ----------------------------------------------

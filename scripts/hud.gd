@@ -12,12 +12,12 @@ extends CanvasLayer
 @onready var _timer: Label = $Top/Timer
 @onready var _zone: Label = $Top/Zone
 @onready var _team: Label = $Top/Team
-@onready var _winner: Label = $Winner
 @onready var _health_fill: ColorRect = $Health/Fill
 @onready var _health_number: Label = $Health/Number
 @onready var _ammo: Label = $Ammo
 @onready var _death: Control = $Death
 @onready var _death_countdown: Label = $Death/Countdown
+@onready var _death_killer: Label = $Death/Killer
 @onready var _score_labels: Array[Label] = [
 	$Top/Scores/Alpha,
 	$Top/Scores/Bravo,
@@ -34,7 +34,6 @@ func _ready() -> void:
 	_control_zone = get_node_or_null(control_zone_path) as ControlZone
 	for team in Teams.COUNT:
 		_score_labels[team].add_theme_color_override("font_color", Teams.COLORS[team])
-	_winner.hide()
 	_death.hide()
 
 
@@ -78,6 +77,11 @@ func _process(_delta: float) -> void:
 		_death.visible = _player.is_dead()
 		if _death.visible:
 			_death_countdown.text = "Respawning in %d" % int(ceil(_player.respawn_time_left()))
+			if _player.last_killer != "":
+				_death_killer.text = "Killed by " + _player.last_killer
+				_death_killer.show()
+			else:
+				_death_killer.hide()
 
 	if _control_zone == null:
 		return
@@ -98,9 +102,3 @@ func _process(_delta: float) -> void:
 		_zone.text = "ZONE  NEUTRAL"
 		_zone.add_theme_color_override("font_color", ControlZone.NEUTRAL)
 
-	if scoring.winner >= 0:
-		_winner.show()
-		_winner.text = str(Teams.NAMES[scoring.winner]).to_upper() + " WINS THE ROUND"
-		_winner.add_theme_color_override("font_color", Teams.COLORS[scoring.winner])
-	else:
-		_winner.hide()
