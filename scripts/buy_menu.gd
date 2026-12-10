@@ -78,6 +78,11 @@ func _set_open(open: bool) -> void:
 	_root.visible = open
 	set_process(open)
 	if open:
+		var build_menu := get_parent().get_node_or_null("BuildMenu")
+		if build_menu != null and build_menu.is_open():
+			build_menu.toggle()
+		if _player != null and _player.build != null and _player.build.is_active():
+			_player.build.cancel()
 		refresh()
 	if DisplayServer.get_name() == "headless":
 		return

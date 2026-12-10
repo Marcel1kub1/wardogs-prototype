@@ -1,7 +1,8 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scripts/player.gd" id="1_player"]
 [ext_resource type="Script" path="res://scripts/rifle.gd" id="2_rifle"]
+[ext_resource type="Script" path="res://scripts/build_system.gd" id="3_build"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_player"]
 radius = 0.35
@@ -38,3 +39,6 @@ mesh = SubResource("BoxMesh_arm")
 
 [node name="Rifle" type="Node3D" parent="Head/Camera3D"]
 script = ExtResource("2_rifle")
+
+[node name="Build" type="Node3D" parent="."]
+script = ExtResource("3_build")

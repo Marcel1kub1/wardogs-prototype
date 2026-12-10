@@ -45,6 +45,8 @@ func _process(delta: float) -> void:
 	var usable := enabled and _player != null and _player.controls_enabled and not _player.is_dead()
 	if usable and _buy_menu != null and _buy_menu.is_open():
 		usable = false
+	if usable and _player.build != null and _player.build.is_active():
+		usable = false
 	if not usable:
 		_aiming = false
 	else:

@@ -34,6 +34,7 @@ const RESPAWN_TIME := 4.0
 @onready var _collision: CollisionShape3D = $CollisionShape3D
 @onready var _capsule: CapsuleShape3D = _collision.shape as CapsuleShape3D
 @onready var _zone: ControlZone = get_parent().get_node_or_null("ControlZone") as ControlZone
+@onready var build: BuildSystem = $Build as BuildSystem
 
 var health := Health.new()
 var cash := Cash.new()

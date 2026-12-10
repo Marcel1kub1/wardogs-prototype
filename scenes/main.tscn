@@ -1,4 +1,4 @@
-[gd_scene load_steps=15 format=3]
+[gd_scene load_steps=16 format=3]
 
 [ext_resource type="Script" path="res://scripts/world.gd" id="1_world"]
 [ext_resource type="Script" path="res://scripts/terrain.gd" id="2_terrain"]
@@ -11,6 +11,7 @@
 [ext_resource type="Script" path="res://scripts/dummies.gd" id="9_dummies"]
 [ext_resource type="Script" path="res://scripts/bots.gd" id="10_bots"]
 [ext_resource type="PackedScene" path="res://scenes/buy_menu.tscn" id="11_buy"]
+[ext_resource type="PackedScene" path="res://scenes/build_menu.tscn" id="12_build_menu"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_main"]
 sky_top_color = Color(0.16, 0.3, 0.5, 1)
@@ -81,6 +82,9 @@ player_path = NodePath("../Player")
 control_zone_path = NodePath("../ControlZone")
 
 [node name="BuyMenu" parent="." instance=ExtResource("11_buy")]
+player_path = NodePath("../Player")
+
+[node name="BuildMenu" parent="." instance=ExtResource("12_build_menu")]
 player_path = NodePath("../Player")
 
 [node name="TeamMenu" parent="." instance=ExtResource("8_menu")]

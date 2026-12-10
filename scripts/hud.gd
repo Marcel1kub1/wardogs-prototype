@@ -29,7 +29,7 @@ var _control_zone: ControlZone
 
 
 func _ready() -> void:
-	_hint.text = "CONTROLS\nW A S D    move\nShift      sprint\nCtrl / C   crouch\nSpace      jump\nMouse      look\nLeft click fire\nRight click aim\nR          reload\nB          buy menu\nEsc        free the cursor"
+	_hint.text = "CONTROLS\nW A S D    move\nShift      sprint\nCtrl / C   crouch\nSpace      jump\nMouse      look\nLeft click fire\nRight click aim\nR          reload\nB          buy menu\nG          build menu\nEsc        free the cursor"
 	_player = get_node_or_null(player_path) as Player
 	_control_zone = get_node_or_null(control_zone_path) as ControlZone
 	for team in Teams.COUNT:
