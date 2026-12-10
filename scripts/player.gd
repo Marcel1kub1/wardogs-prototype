@@ -35,6 +35,7 @@ const RESPAWN_TIME := 4.0
 @onready var _capsule: CapsuleShape3D = _collision.shape as CapsuleShape3D
 @onready var _zone: ControlZone = get_parent().get_node_or_null("ControlZone") as ControlZone
 @onready var build: BuildSystem = $Build as BuildSystem
+@onready var _camera: Camera3D = $Head/Camera3D
 
 var health := Health.new()
 var cash := Cash.new()
@@ -43,6 +44,7 @@ var spawn_position := Vector3.ZERO
 var spawn_yaw := 0.0
 var team := 0
 var controls_enabled := true
+var driving := false
 
 var _crouching := false
 var _pitch := 0.0
@@ -56,6 +58,7 @@ func _ready() -> void:
 	_collision.shape = _capsule
 	spawn_position = global_position
 	add_to_group(Teams.MEMBER_GROUP)
+	add_to_group("player")
 	_arm.rotation_degrees = Vector3(-8.0, 16.0, 22.0)
 	_arm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	set_team(team)
@@ -226,6 +229,38 @@ func respawn() -> void:
 
 func _on_round_started() -> void:
 	cash.reset_for_round()
+
+
+func enter_vehicle(jeep: Node3D) -> void:
+	driving = true
+	controls_enabled = false
+	visible = false
+	velocity = Vector3.ZERO
+	set_physics_process(false)
+	_collision.set_deferred("disabled", true)
+	global_position = jeep.global_position + Vector3(0.0, 0.4, 0.0)
+	_pitch = 0.0
+	_head.rotation = Vector3.ZERO
+
+
+func leave_vehicle(at: Vector3, yaw: float) -> void:
+	driving = false
+	global_position = at
+	rotation.y = yaw
+	velocity = Vector3.ZERO
+	visible = true
+	_collision.set_deferred("disabled", false)
+	set_physics_process(true)
+	controls_enabled = true
+	_pitch = 0.0
+	_head.rotation = Vector3.ZERO
+	_head.position.y = STAND_EYE
+	_camera.current = true
+	reset_physics_interpolation()
+
+
+func is_driving() -> bool:
+	return driving
 
 
 func take_damage(amount: float) -> void:
