@@ -4,6 +4,8 @@ extends RefCounted
 ## Control zone rules. Holds no nodes and draws nothing, so a headless test can
 ## drive it with fake members at real positions.
 
+signal round_started
+
 var centre := Vector3.ZERO
 var half_size := Teams.ZONE_SIZE * 0.5
 
@@ -81,6 +83,7 @@ func reset() -> void:
 	winner_time = 0.0
 	round_time = 0.0
 	_score_time = 0.0
+	round_started.emit()
 
 
 func _sole_team() -> int:

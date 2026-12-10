@@ -7,6 +7,7 @@ const MAX := 100.0
 
 var max_health := MAX
 var current := MAX
+var armour := 0.0
 
 
 func reset() -> void:
@@ -14,10 +15,16 @@ func reset() -> void:
 
 
 ## Returns true when this hit brings the health to zero.
+## Armour takes the damage first, then health.
 func apply_damage(amount: float) -> bool:
 	if current <= 0.0 or amount <= 0.0:
 		return false
-	current = maxf(0.0, current - amount)
+	var remaining := amount
+	if armour > 0.0:
+		var absorbed := minf(armour, remaining)
+		armour -= absorbed
+		remaining -= absorbed
+	current = maxf(0.0, current - remaining)
 	return current <= 0.0
 
 

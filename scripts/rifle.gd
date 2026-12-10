@@ -14,6 +14,7 @@ var weapon := WeaponStats.new()
 var enabled := true
 
 var _player: Player
+var _buy_menu: BuyMenu
 var _camera: Camera3D
 var _muzzle: Marker3D
 var _muzzle_flash: MeshInstance3D
@@ -26,6 +27,7 @@ var _spark_material: StandardMaterial3D
 
 func _ready() -> void:
 	_player = get_node("../../..") as Player
+	_buy_menu = _player.get_parent().get_node_or_null("BuyMenu") as BuyMenu
 	_camera = get_parent() as Camera3D
 	_build_model()
 	_build_effects_materials()
@@ -41,6 +43,8 @@ func _process(delta: float) -> void:
 			_muzzle_flash.visible = false
 
 	var usable := enabled and _player != null and _player.controls_enabled and not _player.is_dead()
+	if usable and _buy_menu != null and _buy_menu.is_open():
+		usable = false
 	if not usable:
 		_aiming = false
 	else:
@@ -110,10 +114,20 @@ func _shoot_ray() -> void:
 		end = hit["position"]
 		var collider = hit["collider"]
 		if collider != null and collider.has_method("take_damage"):
-			collider.take_damage(WeaponStats.DAMAGE)
+			var was_alive := true
+			if collider.has_method("is_dead"):
+				was_alive = not collider.is_dead()
+			collider.take_damage(weapon.damage)
+			if was_alive and collider.has_method("is_dead") and collider.is_dead():
+				_award_kill()
 		_spawn_spark(end)
 
 	_spawn_tracer(_muzzle.global_position, end)
+
+
+func _award_kill() -> void:
+	if _player != null:
+		_player.cash.add(Cash.KILL_REWARD)
 
 
 func _spawn_tracer(start: Vector3, end: Vector3) -> void:

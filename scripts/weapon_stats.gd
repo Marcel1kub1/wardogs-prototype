@@ -15,10 +15,12 @@ var reserve := RESERVE
 var cooldown := 0.0
 var reload_left := 0.0
 var fire_interval := FIRE_INTERVAL
+var damage := DAMAGE
+var magazine_size := MAGAZINE
 
 
 func reset() -> void:
-	magazine = MAGAZINE
+	magazine = magazine_size
 	reserve = RESERVE
 	cooldown = 0.0
 	reload_left = 0.0
@@ -50,7 +52,7 @@ func fire() -> bool:
 
 
 func start_reload() -> bool:
-	if reload_left > 0.0 or magazine >= MAGAZINE or reserve <= 0:
+	if reload_left > 0.0 or magazine >= magazine_size or reserve <= 0:
 		return false
 	reload_left = RELOAD_TIME
 	return true
@@ -61,7 +63,7 @@ func is_reloading() -> bool:
 
 
 func _finish_reload() -> void:
-	var needed := MAGAZINE - magazine
+	var needed := magazine_size - magazine
 	var taken := mini(needed, reserve)
 	magazine += taken
 	reserve -= taken

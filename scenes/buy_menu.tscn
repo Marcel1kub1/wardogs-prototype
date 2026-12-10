@@ -1,0 +1,50 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/buy_menu.gd" id="1_buy"]
+
+[node name="BuyMenu" type="CanvasLayer"]
+script = ExtResource("1_buy")
+
+[node name="Root" type="Control" parent="."]
+visible = false
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 0
+
+[node name="Dim" type="ColorRect" parent="Root"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.02, 0.03, 0.05, 0.5)
+
+[node name="Center" type="CenterContainer" parent="Root"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Panel" type="PanelContainer" parent="Root/Center"]
+custom_minimum_size = Vector2(560, 0)
+
+[node name="Margin" type="MarginContainer" parent="Root/Center/Panel"]
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 20
+
+[node name="VBox" type="VBoxContainer" parent="Root/Center/Panel/Margin"]
+theme_override_constants/separation = 14
+
+[node name="Title" type="Label" parent="Root/Center/Panel/Margin/VBox"]
+theme_override_font_sizes/font_size = 30
+text = "BUY MENU"
+
+[node name="Cash" type="Label" parent="Root/Center/Panel/Margin/VBox"]
+theme_override_colors/font_color = Color(0.55, 0.9, 0.55, 1)
+theme_override_font_sizes/font_size = 20
+text = "CASH  $10000"
+
+[node name="Items" type="VBoxContainer" parent="Root/Center/Panel/Margin/VBox"]
+theme_override_constants/separation = 10
+
+[node name="Hint" type="Label" parent="Root/Center/Panel/Margin/VBox"]
+theme_override_colors/font_color = Color(0.75, 0.78, 0.82, 1)
+theme_override_font_sizes/font_size = 15
+text = "B closes this menu. The round keeps running."

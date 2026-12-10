@@ -33,8 +33,11 @@ const RESPAWN_TIME := 4.0
 @onready var _rifle: Rifle = $Head/Camera3D/Rifle
 @onready var _collision: CollisionShape3D = $CollisionShape3D
 @onready var _capsule: CapsuleShape3D = _collision.shape as CapsuleShape3D
+@onready var _zone: ControlZone = get_parent().get_node_or_null("ControlZone") as ControlZone
 
 var health := Health.new()
+var cash := Cash.new()
+var shop := Shop.new()
 var spawn_position := Vector3.ZERO
 var spawn_yaw := 0.0
 var team := 0
@@ -55,6 +58,8 @@ func _ready() -> void:
 	_arm.rotation_degrees = Vector3(-8.0, 16.0, 22.0)
 	_arm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	set_team(team)
+	if _zone != null:
+		_zone.scoring.round_started.connect(_on_round_started)
 	if DisplayServer.get_name() != "headless":
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
@@ -76,6 +81,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
+	if _zone != null:
+		cash.tick_zone(_zone.scoring.owner_team == team, delta)
 	if _dead:
 		_head.rotation.z = move_toward(_head.rotation.z, -1.15, 3.0 * delta)
 		_head.position.y = move_toward(_head.position.y, 0.45, 2.5 * delta)
@@ -214,6 +221,10 @@ func respawn() -> void:
 	controls_enabled = true
 	_rifle.reset()
 	reset_physics_interpolation()
+
+
+func _on_round_started() -> void:
+	cash.reset_for_round()
 
 
 func take_damage(amount: float) -> void:

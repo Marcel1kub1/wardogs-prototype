@@ -8,6 +8,7 @@ extends CanvasLayer
 
 @onready var _hint: Label = $Hint
 @onready var _debug: Label = $Debug
+@onready var _cash: Label = $Cash
 @onready var _timer: Label = $Top/Timer
 @onready var _zone: Label = $Top/Zone
 @onready var _team: Label = $Top/Team
@@ -28,7 +29,7 @@ var _control_zone: ControlZone
 
 
 func _ready() -> void:
-	_hint.text = "CONTROLS\nW A S D    move\nShift      sprint\nCtrl / C   crouch\nSpace      jump\nMouse      look\nLeft click fire\nRight click aim\nR          reload\nEsc        free the cursor"
+	_hint.text = "CONTROLS\nW A S D    move\nShift      sprint\nCtrl / C   crouch\nSpace      jump\nMouse      look\nLeft click fire\nRight click aim\nR          reload\nB          buy menu\nEsc        free the cursor"
 	_player = get_node_or_null(player_path) as Player
 	_control_zone = get_node_or_null(control_zone_path) as ControlZone
 	for team in Teams.COUNT:
@@ -55,6 +56,7 @@ func _process(_delta: float) -> void:
 		]
 		_team.text = "YOU  " + str(Teams.NAMES[_player.team]).to_upper()
 		_team.add_theme_color_override("font_color", _player.team_colour())
+		_cash.text = "$%d" % _player.cash.balance
 
 		var fraction := _player.health.fraction()
 		_health_fill.size = Vector2(236.0 * fraction, 16.0)
