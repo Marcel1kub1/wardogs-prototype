@@ -1,0 +1,208 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/hud.gd" id="1_hud"]
+
+[node name="HUD" type="CanvasLayer"]
+script = ExtResource("1_hud")
+
+[node name="Hint" type="Label" parent="."]
+offset_left = 24.0
+offset_top = 20.0
+offset_right = 400.0
+offset_bottom = 260.0
+theme_override_colors/font_color = Color(1, 1, 1, 0.95)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 16
+text = "CONTROLS"
+
+[node name="Debug" type="Label" parent="."]
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -320.0
+offset_top = 20.0
+offset_right = -24.0
+offset_bottom = 150.0
+grow_horizontal = 0
+theme_override_colors/font_color = Color(1, 1, 1, 0.95)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 16
+horizontal_alignment = 2
+text = "pos"
+
+[node name="Top" type="VBoxContainer" parent="."]
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -380.0
+offset_top = 14.0
+offset_right = 380.0
+offset_bottom = 150.0
+theme_override_constants/separation = 2
+
+[node name="Timer" type="Label" parent="Top"]
+theme_override_colors/font_color = Color(1, 1, 1, 0.95)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 18
+text = "ROUND  00:00"
+horizontal_alignment = 1
+
+[node name="Zone" type="Label" parent="Top"]
+theme_override_colors/font_color = Color(1, 1, 1, 0.95)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 18
+text = "ZONE  NEUTRAL"
+horizontal_alignment = 1
+
+[node name="Scores" type="HBoxContainer" parent="Top"]
+theme_override_constants/separation = 26
+alignment = 1
+
+[node name="Alpha" type="Label" parent="Top/Scores"]
+theme_override_colors/font_color = Color(1, 1, 1, 0.95)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 18
+text = "ALPHA  0"
+
+[node name="Bravo" type="Label" parent="Top/Scores"]
+theme_override_colors/font_color = Color(1, 1, 1, 0.95)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 18
+text = "BRAVO  0"
+
+[node name="Charlie" type="Label" parent="Top/Scores"]
+theme_override_colors/font_color = Color(1, 1, 1, 0.95)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 18
+text = "CHARLIE  0"
+
+[node name="Team" type="Label" parent="Top"]
+theme_override_colors/font_color = Color(1, 1, 1, 0.95)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 15
+text = "YOU  ALPHA"
+horizontal_alignment = 1
+
+[node name="Winner" type="Label" parent="."]
+anchor_left = 0.5
+anchor_top = 0.35
+anchor_right = 0.5
+anchor_bottom = 0.35
+offset_left = -440.0
+offset_right = 440.0
+offset_bottom = 50.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.85)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 32
+horizontal_alignment = 1
+visible = false
+
+[node name="Health" type="Control" parent="."]
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = -92.0
+offset_right = 300.0
+offset_bottom = -24.0
+mouse_filter = 2
+
+[node name="Title" type="Label" parent="Health"]
+offset_right = 240.0
+offset_bottom = 22.0
+theme_override_colors/font_color = Color(1, 1, 1, 0.95)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 14
+text = "HEALTH"
+
+[node name="Back" type="ColorRect" parent="Health"]
+offset_top = 26.0
+offset_left = 2.0
+offset_right = 242.0
+offset_bottom = 46.0
+color = Color(0.05, 0.06, 0.07, 0.75)
+
+[node name="Fill" type="ColorRect" parent="Health"]
+offset_left = 4.0
+offset_top = 28.0
+offset_right = 240.0
+offset_bottom = 44.0
+color = Color(0.32, 0.78, 0.36, 1)
+
+[node name="Number" type="Label" parent="Health"]
+offset_left = 252.0
+offset_top = 20.0
+offset_right = 330.0
+offset_bottom = 56.0
+theme_override_colors/font_color = Color(1, 1, 1, 0.95)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 24
+text = "100"
+
+[node name="Ammo" type="Label" parent="."]
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -280.0
+offset_top = -64.0
+offset_right = -24.0
+offset_bottom = -24.0
+theme_override_colors/font_color = Color(1, 1, 1, 0.95)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 24
+horizontal_alignment = 2
+text = "30 / 210"
+
+[node name="Death" type="Control" parent="."]
+visible = false
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Tint" type="ColorRect" parent="Death"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.28, 0.02, 0.02, 0.55)
+
+[node name="Title" type="Label" parent="Death"]
+anchor_left = 0.5
+anchor_top = 0.4
+anchor_right = 0.5
+anchor_bottom = 0.4
+offset_left = -420.0
+offset_right = 420.0
+offset_top = -60.0
+offset_bottom = 10.0
+theme_override_colors/font_color = Color(1, 0.9, 0.88, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.85)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 44
+horizontal_alignment = 1
+text = "YOU DIED"
+
+[node name="Countdown" type="Label" parent="Death"]
+anchor_left = 0.5
+anchor_top = 0.4
+anchor_right = 0.5
+anchor_bottom = 0.4
+offset_left = -420.0
+offset_right = 420.0
+offset_top = 20.0
+offset_bottom = 60.0
+theme_override_colors/font_color = Color(1, 1, 1, 0.95)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.85)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 20
+horizontal_alignment = 1
+text = "Respawning in 4"

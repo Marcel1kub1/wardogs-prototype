@@ -1,0 +1,40 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/player.gd" id="1_player"]
+[ext_resource type="Script" path="res://scripts/rifle.gd" id="2_rifle"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_player"]
+radius = 0.35
+height = 1.8
+
+[sub_resource type="BoxMesh" id="BoxMesh_arm"]
+size = Vector3(0.16, 0.16, 0.72)
+
+[node name="Player" type="CharacterBody3D"]
+collision_layer = 2
+collision_mask = 1
+floor_constant_speed = true
+floor_snap_length = 0.5
+floor_max_angle = 0.802851
+script = ExtResource("1_player")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.9, 0)
+shape = SubResource("CapsuleShape3D_player")
+
+[node name="Head" type="Node3D" parent="."]
+position = Vector3(0, 1.62, 0)
+
+[node name="Camera3D" type="Camera3D" parent="Head"]
+current = true
+fov = 75.0
+near = 0.05
+far = 1500.0
+
+[node name="TeamArm" type="MeshInstance3D" parent="Head/Camera3D"]
+position = Vector3(-0.3, -0.29, -0.52)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_arm")
+
+[node name="Rifle" type="Node3D" parent="Head/Camera3D"]
+script = ExtResource("2_rifle")

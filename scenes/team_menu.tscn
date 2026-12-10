@@ -1,0 +1,50 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/team_menu.gd" id="1_menu"]
+
+[node name="TeamMenu" type="CanvasLayer"]
+layer = 10
+script = ExtResource("1_menu")
+
+[node name="Root" type="Control" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Backdrop" type="ColorRect" parent="Root"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.06, 0.08, 0.1, 0.55)
+
+[node name="Center" type="CenterContainer" parent="Root"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Panel" type="PanelContainer" parent="Root/Center"]
+
+[node name="Margin" type="MarginContainer" parent="Root/Center/Panel"]
+theme_override_constants/margin_left = 30
+theme_override_constants/margin_top = 26
+theme_override_constants/margin_right = 30
+theme_override_constants/margin_bottom = 26
+
+[node name="VBox" type="VBoxContainer" parent="Root/Center/Panel/Margin"]
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="Root/Center/Panel/Margin/VBox"]
+theme_override_font_sizes/font_size = 26
+text = "SELECT YOUR TEAM"
+horizontal_alignment = 1
+
+[node name="Subtitle" type="Label" parent="Root/Center/Panel/Margin/VBox"]
+theme_override_font_sizes/font_size = 15
+text = "Hold the zone in the middle of the map."
+horizontal_alignment = 1
+
+[node name="Buttons" type="VBoxContainer" parent="Root/Center/Panel/Margin/VBox"]
+theme_override_constants/separation = 8
+
+[node name="Hint" type="Label" parent="Root/Center/Panel/Margin/VBox"]
+theme_override_colors/font_color = Color(0.78, 0.8, 0.84, 1)
+theme_override_font_sizes/font_size = 13
+text = "Alpha is the default. Press Esc to start as Alpha."
+horizontal_alignment = 1

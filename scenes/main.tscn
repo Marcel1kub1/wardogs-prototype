@@ -1,0 +1,84 @@
+[gd_scene load_steps=14 format=3]
+
+[ext_resource type="Script" path="res://scripts/world.gd" id="1_world"]
+[ext_resource type="Script" path="res://scripts/terrain.gd" id="2_terrain"]
+[ext_resource type="Script" path="res://scripts/props.gd" id="3_props"]
+[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="4_player"]
+[ext_resource type="PackedScene" path="res://scenes/hud.tscn" id="5_hud"]
+[ext_resource type="Script" path="res://scripts/team_spawns.gd" id="6_spawns"]
+[ext_resource type="Script" path="res://scripts/control_zone.gd" id="7_zone"]
+[ext_resource type="PackedScene" path="res://scenes/team_menu.tscn" id="8_menu"]
+[ext_resource type="Script" path="res://scripts/dummies.gd" id="9_dummies"]
+[ext_resource type="Script" path="res://scripts/bots.gd" id="10_bots"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_main"]
+sky_top_color = Color(0.16, 0.3, 0.5, 1)
+sky_horizon_color = Color(0.68, 0.73, 0.78, 1)
+sky_curve = 0.15
+sky_energy_multiplier = 1.0
+ground_bottom_color = Color(0.16, 0.16, 0.15, 1)
+ground_horizon_color = Color(0.55, 0.56, 0.54, 1)
+ground_curve = 0.02
+sun_angle_max = 18.0
+
+[sub_resource type="Sky" id="Sky_main"]
+sky_material = SubResource("ProceduralSkyMaterial_main")
+
+[sub_resource type="Environment" id="Environment_main"]
+background_mode = 2
+sky = SubResource("Sky_main")
+ambient_light_source = 3
+ambient_light_energy = 0.9
+ambient_light_sky_contribution = 1.0
+tonemap_mode = 4
+tonemap_exposure = 1.0
+tonemap_white = 6.0
+fog_enabled = true
+fog_light_color = Color(0.62, 0.69, 0.77, 1)
+fog_light_energy = 0.85
+fog_sun_scatter = 0.2
+fog_density = 0.0016
+fog_aerial_perspective = 0.4
+fog_sky_affect = 0.35
+
+[node name="Main" type="Node3D"]
+script = ExtResource("1_world")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_main")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+light_color = Color(1, 0.97, 0.9, 1)
+light_energy = 1.35
+shadow_enabled = true
+directional_shadow_mode = 2
+directional_shadow_blend_splits = true
+directional_shadow_max_distance = 250.0
+
+[node name="Terrain" type="StaticBody3D" parent="."]
+script = ExtResource("2_terrain")
+
+[node name="Props" type="Node3D" parent="."]
+script = ExtResource("3_props")
+
+[node name="TeamSpawns" type="Node3D" parent="."]
+script = ExtResource("6_spawns")
+
+[node name="ControlZone" type="Node3D" parent="."]
+script = ExtResource("7_zone")
+
+[node name="Dummies" type="Node3D" parent="."]
+script = ExtResource("9_dummies")
+
+[node name="Bots" type="Node3D" parent="."]
+script = ExtResource("10_bots")
+
+[node name="Player" parent="." instance=ExtResource("4_player")]
+
+[node name="HUD" parent="." instance=ExtResource("5_hud")]
+player_path = NodePath("../Player")
+control_zone_path = NodePath("../ControlZone")
+
+[node name="TeamMenu" parent="." instance=ExtResource("8_menu")]
+player_path = NodePath("../Player")
+spawns_path = NodePath("../TeamSpawns")

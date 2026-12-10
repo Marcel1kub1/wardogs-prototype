@@ -1,0 +1,19 @@
+# Godot editor cache and imported resources
+.godot/
+.import/
+
+# Export and build output
+export/
+exports/
+build/
+*.pck
+*.zip
+*.apk
+*.aab
+*.exe
+*.dmg
+*.app
+
+# Misc
+*.tmp
+.DS_Store
