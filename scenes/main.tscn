@@ -1,4 +1,4 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene load_steps=18 format=3]
 
 [ext_resource type="Script" path="res://scripts/world.gd" id="1_world"]
 [ext_resource type="Script" path="res://scripts/terrain.gd" id="2_terrain"]
@@ -12,6 +12,8 @@
 [ext_resource type="Script" path="res://scripts/bots.gd" id="10_bots"]
 [ext_resource type="PackedScene" path="res://scenes/buy_menu.tscn" id="11_buy"]
 [ext_resource type="PackedScene" path="res://scenes/build_menu.tscn" id="12_build_menu"]
+[ext_resource type="Script" path="res://scripts/debris_field.gd" id="13_debris"]
+[ext_resource type="Script" path="res://scripts/breakables.gd" id="14_breakables"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_main"]
 sky_top_color = Color(0.16, 0.3, 0.5, 1)
@@ -74,6 +76,12 @@ script = ExtResource("9_dummies")
 
 [node name="Bots" type="Node3D" parent="."]
 script = ExtResource("10_bots")
+
+[node name="Debris" type="Node3D" parent="."]
+script = ExtResource("13_debris")
+
+[node name="Breakables" type="Node3D" parent="."]
+script = ExtResource("14_breakables")
 
 [node name="Player" parent="." instance=ExtResource("4_player")]
 

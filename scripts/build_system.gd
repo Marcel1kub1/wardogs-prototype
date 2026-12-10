@@ -182,6 +182,7 @@ func place() -> bool:
 	wall.transform = Transform3D(Basis(Vector3.UP, _ghost_yaw), _base)
 	world.add_child(wall)
 	wall.reset_physics_interpolation()
+	wall.broken.connect(_on_piece_broken)
 	_pieces.append(wall)
 
 	while _pieces.size() > MAX_PIECES:
@@ -191,6 +192,10 @@ func place() -> bool:
 
 	update_ghost()
 	return true
+
+
+func _on_piece_broken(wall: BuildWall) -> void:
+	_pieces.erase(wall)
 
 
 func piece_count() -> int:
